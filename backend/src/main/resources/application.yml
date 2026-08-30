@@ -1,0 +1,63 @@
+spring:
+  application:
+    name: jobpilot-backend
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:local}
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 5MB
+  jpa:
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    locations: classpath:db/migration
+
+server:
+  port: ${SERVER_PORT:8080}
+  error:
+    include-message: always
+    include-binding-errors: always
+
+# Application-specific properties
+jobpilot:
+  jwt:
+    secret: ${JOBPILOT_JWT_SECRET:c2VjdXJlLWpvYnBpbG90LWp3dC1zZWNyZXQta2V5LTIwMjYtYXVndXN0LXBsYWNlbWVudA==}
+    access-expiration-ms: ${JOBPILOT_JWT_ACCESS_EXPIRATION_MS:900000} # 15 minutes
+    refresh-expiration-ms: ${JOBPILOT_JWT_REFRESH_EXPIRATION_MS:604800000} # 7 days
+  storage:
+    upload-dir: ${JOBPILOT_STORAGE_UPLOAD_DIR:./uploads}
+  ai:
+    provider: ${JOBPILOT_AI_PROVIDER:mock}
+    openai:
+      api-key: ${JOBPILOT_AI_OPENAI_API_KEY:}
+      model: ${JOBPILOT_AI_OPENAI_MODEL:gpt-4o-mini}
+      base-url: https://api.openai.com/v1
+    gemini:
+      api-key: ${JOBPILOT_AI_GEMINI_API_KEY:}
+      model: ${JOBPILOT_AI_GEMINI_MODEL:gemini-1.5-flash}
+      base-url: https://generativelanguage.googleapis.com/v1beta
+
+# Springdoc OpenAPI / Swagger Configuration
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operationsSorter: method
+
+# Actuator Endpoints
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when_authorized

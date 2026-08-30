@@ -1,0 +1,101 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: jobpilot-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-jobpilot_db}
+      POSTGRES_USER: ${POSTGRES_USER:-jobpilot_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-jobpilot_password}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-jobpilot_user} -d ${POSTGRES_DB:-jobpilot_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    networks:
+      - jobpilot-net
+
+  redis:
+    image: redis:7-alpine
+    container_name: jobpilot-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    networks:
+      - jobpilot-net
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: jobpilot-backend
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-jobpilot_db}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-jobpilot_user}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-jobpilot_password}
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+      JOBPILOT_JWT_SECRET: ${JOBPILOT_JWT_SECRET:-c2VjdXJlLWpvYnBpbG90LWp3dC1zZWNyZXQta2V5LTIwMjYtYXVndXN0LXBsYWNlbWVudA==}
+      JOBPILOT_AI_PROVIDER: ${JOBPILOT_AI_PROVIDER:-mock}
+      JOBPILOT_AI_OPENAI_API_KEY: ${JOBPILOT_AI_OPENAI_API_KEY:-}
+      JOBPILOT_AI_OPENAI_MODEL: ${JOBPILOT_AI_OPENAI_MODEL:-gpt-4o-mini}
+      JOBPILOT_AI_GEMINI_API_KEY: ${JOBPILOT_AI_GEMINI_API_KEY:-}
+      JOBPILOT_AI_GEMINI_MODEL: ${JOBPILOT_AI_GEMINI_MODEL:-gemini-1.5-flash}
+      JOBPILOT_STORAGE_UPLOAD_DIR: /app/uploads
+    ports:
+      - "8080:8080"
+    volumes:
+      - backend_uploads:/app/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      - jobpilot-net
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: jobpilot-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:80/"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    networks:
+      - jobpilot-net
+
+volumes:
+  postgres_data:
+  redis_data:
+  backend_uploads:
+
+networks:
+  jobpilot-net:
+    driver: bridge

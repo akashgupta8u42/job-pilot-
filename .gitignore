@@ -1,0 +1,98 @@
+# ==============================================================================
+# JobPilot Root .gitignore
+# ==============================================================================
+
+# Node / Frontend Dependencies & Builds
+node_modules/
+frontend/node_modules/
+dist/
+dist-ssr/
+frontend/dist/
+*.local
+
+# Java / Maven Backend Builds
+target/
+backend/target/
+*.class
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
+
+# Gradle
+.gradle/
+build/
+backend/build/
+
+# Environment Variables, Secrets & Configuration Overrides
+.env
+.env.*
+!.env.example
+application-local.yml
+backend/src/main/resources/application-local.yml
+application-local.properties
+backend/src/main/resources/application-local.properties
+*.pem
+*.key
+*.p12
+*.crt
+*.jks
+*.keystore
+
+# Uploads, Runtime Files & Storage
+uploads/
+/uploads
+backend/uploads/
+data/
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs & Debug Output
+*.log
+logs/
+backend/logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+vite.log
+
+# IDE & Editor Configuration
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+
+# Operating System Files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+[Dd]esktop.ini
+
+# Vitest / Jest / Coverage Output
+coverage/
+frontend/coverage/
+.nyc_output/
+
+# Temporary / Cache Files
+.cache/
+.temp/
+.tmp/
+tmp/
